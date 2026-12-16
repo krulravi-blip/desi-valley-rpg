@@ -810,3 +810,60 @@ ValleyScene.prototype.executeTileAction = function(col, row) {
 
   _prevExec2.call(this, col, row);
 };
+
+const _prevCreate2 = ValleyScene.prototype.create;
+ValleyScene.prototype.create = function() {
+  _prevCreate2.call(this);
+  this.buildRealisticWorldAndVillagers();
+
+  // ऊपर बाएँ कोने में '🗺️ मैप' बटन जोड़ें
+  const mapBtn = this.add.text(145, 210, '🗺️ मैप (Stardew)', {
+    fontSize: '13px', fontStyle: 'bold', backgroundColor: '#8c5327', color: '#ffe599', padding: { x: 8, y: 5 }
+  }).setScrollFactor(0).setDepth(205).setInteractive({ useHandCursor: true });
+  mapBtn.on('pointerdown', () => UIManager.toggleMap());
+};
+
+const _prevUpdate2 = ValleyScene.prototype.update;
+ValleyScene.prototype.update = function() {
+  _prevUpdate2.call(this);
+  if (this.villagers) {
+    this.villagers.forEach(v => v.lbl.setPosition(v.x - 24, v.y - 42));
+  }
+};
+
+const _prevExec2 = ValleyScene.prototype.executeTileAction;
+ValleyScene.prototype.executeTileAction = function(col, row) {
+  // गुफा के अंदर के एक्शन
+  if (this.state.inCave) {
+    const cKey = `cave_${col},${row}`;
+    if (this.rocks[cKey]) {
+      this.swingAction(); this.rocks[cKey].destroy(); delete this.rocks[cKey];
+      this.state.ore += 4; this.state.gold += 80;
+      this.showFloatingText(col * 32, row * 32, '+4 नीला क्रिस्टल अयस्क & +80 G!', '#00cec9');
+      UIManager.refresh(); return;
+    }
+    if (row >= 22) this.exitCaveInterior();
+    return;
+  }
+
+  // 1. गुफा के द्वार पर टैप करने से गुफा के अंदर प्रवेश
+  if (Math.abs(col - 55) <= 2 && Math.abs(row - 9) <= 2) return this.enterCaveInterior();
+
+  // 2. वाटर बोरिंग टैप पर पानी भरना
+  if (Math.abs(col - 15) <= 1 && Math.abs(row - 12) <= 1) {
+    this.state.waterLevel = 100;
+    this.showFloatingText(this.player.x, this.player.y - 35, '🚰 बोरिंग टैप से पानी की टंकी 100% भर गई!', '#74b9ff');
+    return;
+  }
+
+  // 3. किसी भी ग्रामीण (NPC) के पास टैप करने पर हिंदी में बातचीत
+  if (this.villagers) {
+    const nearV = this.villagers.find(v => Phaser.Math.Distance.Between(this.player.x, this.player.y, v.x, v.y) < 62);
+    if (nearV) {
+      this.showFloatingText(nearV.x, nearV.y - 52, nearV.dialog, '#ffe599');
+      return;
+    }
+  }
+
+  _prevExec2.call(this, col, row);
+};
