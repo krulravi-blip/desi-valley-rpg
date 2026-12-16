@@ -286,9 +286,57 @@ class ValleyScene extends Phaser.Scene {
   }
 }
 
+
+const _baseCreate3 = ValleyScene.prototype.create;
+ValleyScene.prototype.create = function(data) {
+  TextureBuilder.upgradeToPixelArt(this);
+  _baseCreate3.call(this);
+  this.state.endingShown = false;
+
+  if (data && data.loadSave) {
+    const saved = JSON.parse(localStorage.getItem('meghghati_save_v1') || 'null');
+    if (saved) Object.assign(this.state, saved);
+    this.updateLightingByTime();
+    if (this.updateQuestHUD) this.updateQuestHUD();
+    UIManager.refresh();
+    this.showFloatingText(this.player.x, this.player.y - 45, '💾 पुराना सेव लोड हो गया!', '#00ffcc');
+  }
+
+  const endBtn = this.add.text(295, 210, '🏆 समारोह (Ending)', {
+    fontSize: '13px', fontStyle: 'bold', backgroundColor: '#922b21', color: '#ffd700', padding: { x: 8, y: 5 }
+  }).setScrollFactor(0).setDepth(205).setInteractive({ useHandCursor: true });
+  endBtn.on('pointerdown', () => {
+    this.scene.pause();
+    this.scene.launch('EndingScene', { gold: this.state.gold, level: this.state.level });
+  });
+};
+
+const _baseSleep3 = ValleyScene.prototype.sleepNextDay;
+ValleyScene.prototype.sleepNextDay = function() {
+  _baseSleep3.call(this);
+  localStorage.setItem('meghghati_save_v1', JSON.stringify(this.state));
+  this.scene.pause();
+  this.scene.launch('DaySummaryScene', {
+    day: this.state.day, season: this.state.seasons[this.state.seasonIndex],
+    year: this.state.year, gold: this.state.gold, level: this.state.level
+  });
+};
+
+const _baseRefresh3 = UIManager.refresh;
+UIManager.refresh = function() {
+  _baseRefresh3.call(this);
+  const s = this.scene && this.scene.state;
+  if (s && !s.endingShown && s.gold >= 1500) {
+    s.endingShown = true;
+    localStorage.setItem('meghghati_save_v1', JSON.stringify(s));
+    this.scene.scene.pause();
+    this.scene.scene.launch('EndingScene', { gold: s.gold, level: s.level });
+  }
+};
+
 new Phaser.Game({
   type: Phaser.AUTO, parent: 'game-container', width: 1280, height: 720, pixelArt: true, roundPixels: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: false } },
-  scene: [ValleyScene]
+  scene: [IntroScene, ValleyScene, DaySummaryScene, EndingScene]
 });

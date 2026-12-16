@@ -273,3 +273,41 @@ TextureBuilder.addRealisticPack = function(scene) {
   ];
   villagers.forEach(([key, shirt, hat]) => this.createCharacterSheet(scene, key, shirt, hat));
 };
+
+TextureBuilder.upgradeToPixelArt = function(scene) {
+  ['tile_grass', 'tile_water', 'tile_deep_ocean', 'farmhouse', 'tree_oak'].forEach(k => {
+    if (scene.textures.exists(k)) scene.textures.remove(k);
+  });
+  const g = scene.make.graphics({ x: 0, y: 0, add: false });
+
+  // 1. शेडेड हरी घास + फूल व घास के तिनके (Stardew स्टाइल)
+  g.fillStyle(0x4c9a2a, 1).fillRect(0, 0, 32, 32);
+  g.fillStyle(0x3b7d1e, 1).fillRect(2, 4, 4, 2).fillRect(18, 22, 5, 2).fillRect(24, 8, 3, 2);
+  g.fillStyle(0x68b83e, 1).fillRect(6, 12, 3, 4).fillRect(20, 14, 2, 4).fillRect(12, 26, 3, 3);
+  g.fillStyle(0xfff176, 1).fillRect(9, 10, 2, 2);
+  g.generateTexture('tile_grass', 32, 32).clear();
+
+  // 2. लहरों और चमक वाला समंदर (Shaded Ocean)
+  g.fillStyle(0x0a3d62, 1).fillRect(0, 0, 32, 32);
+  g.fillStyle(0x1e6b9c, 1).fillRect(0, 6, 32, 5).fillRect(4, 20, 24, 4);
+  g.fillStyle(0x82ccdd, 0.8).fillRect(6, 7, 12, 2).fillRect(14, 21, 10, 2);
+  g.generateTexture('tile_deep_ocean', 32, 32).clear();
+
+  // 3. लकड़ी की बनावट, छत की टाइलें और परछाई वाला फ़ार्महाउस
+  g.fillStyle(0x000000, 0.35).fillEllipse(64, 104, 118, 22);
+  g.fillStyle(0x8c5327, 1).fillRect(14, 46, 100, 56);
+  g.fillStyle(0x6e3b17, 1).fillRect(14, 58, 100, 3).fillRect(14, 74, 100, 3).fillRect(14, 90, 100, 3);
+  g.fillStyle(0xa93226, 1).fillTriangle(64, 6, 4, 48, 124, 48);
+  g.fillStyle(0x7b241c, 1).fillRect(12, 44, 104, 5);
+  g.fillStyle(0x4a235a, 1).fillRect(52, 66, 24, 36);
+  g.fillStyle(0xf9e79f, 1).fillRect(26, 64, 18, 16).fillRect(84, 64, 18, 16);
+  g.generateTexture('farmhouse', 128, 112).clear();
+
+  // 4. घनी पत्तियों और ज़मीन पर परछाई वाला पेड़
+  g.fillStyle(0x000000, 0.35).fillEllipse(32, 88, 46, 14);
+  g.fillStyle(0x5d3a1a, 1).fillRect(26, 52, 12, 36);
+  g.fillStyle(0x1e5631, 1).fillCircle(32, 38, 26);
+  g.fillStyle(0x2e8b57, 1).fillCircle(24, 32, 18).fillCircle(40, 34, 16);
+  g.fillStyle(0x58d68d, 0.7).fillCircle(26, 24, 10);
+  g.generateTexture('tree_oak', 64, 96).destroy();
+};
