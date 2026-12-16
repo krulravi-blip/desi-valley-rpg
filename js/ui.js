@@ -145,3 +145,22 @@ const UIManager = {
     this.goldText.setText(`💰 स्वर्ण मुद्राएँ: ${st.gold} G`);
   }
 };
+
+UIManager.initQuestPanel = function() {
+  const s = this.scene;
+  const qBox = s.add.graphics().setScrollFactor(0).setDepth(200);
+  qBox.fillStyle(0x1b1109, 0.92).lineStyle(2, 0x00ffcc, 1);
+  qBox.fillRoundedRect(14, 110, 320, 92, 10).strokeRoundedRect(14, 110, 320, 92, 10);
+
+  this.questTitle = s.add.text(24, 118, '📜 सक्रिय मिशन (टास्क)', {
+    fontSize: '14px', fontStyle: 'bold', color: '#00ffcc'
+  }).setScrollFactor(0).setDepth(201);
+
+  this.questDesc = s.add.text(24, 140, '', {
+    fontSize: '13px', color: '#ffffff', wordWrap: { width: 300 }
+  }).setScrollFactor(0).setDepth(201);
+
+  this.levelBadge = s.add.text(24, 178, '', {
+    fontSize: '13px', fontStyle: 'bold', color: '#ffd700'
+  }).setScrollFactor(0).setDepth(201);
+};

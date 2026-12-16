@@ -556,3 +556,101 @@ const config = {
 };
 
 new Phaser.Game(config);
+
+ValleyScene.prototype.initAdvancedSystems = function() {
+  TextureBuilder.addExpansionTextures(this);
+  this.state.level = 1; this.state.xp = 0; this.state.weather = 'साफ़ धूप';
+  this.state.quests = [
+    { title: 'मिशन 1: 3 स्लाइम मॉन्स्टर हराओ', target: 3, progress: 0, reward: 250 },
+    { title: 'मिशन 2: 6 ताँबा/स्वर्ण अयस्क तोड़ो', target: 6, progress: 0, reward: 400 },
+    { title: 'मिशन 3: महाकाय गोलम बॉस को हराओ', target: 1, progress: 0, reward: 1000 }
+  ];
+  this.state.questIdx = 0;
+
+  // सरपंच जी (मिशन देने वाले NPC) और मछली घाट
+  this.sarpanch = this.physics.add.sprite(25 * 32, 16 * 32, 'npc_sarpanch', 0).setDepth(15);
+  this.sarpanchLbl = this.add.text(23 * 32, 14 * 32, '👑 सरपंच जी (मिशन)', { fontSize: '12px', backgroundColor: '#4a235a', color: '#ffd700', padding: { x: 4, y: 2 } }).setDepth(16);
+  for (let r = 34; r <= 39; r++) this.worldObjects.add(this.add.image(21 * 32, r * 32, 'wood_pier').setOrigin(0, 0).setDepth(5));
+  this.pierLbl = this.add.text(19 * 32, 39 * 32, '🎣 मछली घाट (टैप करें)', { fontSize: '12px', backgroundColor: '#154360', color: '#7bed9f', padding: { x: 5, y: 2 } }).setDepth(12);
+  this.worldObjects.addMultiple([this.sarpanch, this.sarpanchLbl, this.pierLbl]);
+};
+
+ValleyScene.prototype.spawnBossAndWeather = function() {
+  // स्वर्ण अयस्क नोड्स
+  [[59, 13], [61, 15], [63, 14], [60, 17]].forEach(([gc, gr]) => {
+    const grk = this.add.image(gc * 32, gr * 32, 'gold_ore_node').setOrigin(0, 0).setDepth(4);
+    this.rocks[`${gc},${gr}`] = grk; this.worldObjects.add(grk);
+  });
+
+  // खदान का बॉस मॉन्स्टर
+  this.boss = this.monsters.create(62 * 32, 21 * 32, 'boss_golem').setDepth(15);
+  this.boss.hp = 150; this.boss.isBoss = true;
+  this.tweens.add({ targets: this.boss, y: this.boss.y + 45, duration: 1800, yoyo: true, repeat: -1 });
+
+  // बारिश पार्टिकल सिस्टम
+  this.rainEmitter = this.add.particles(0, 0, 'rain_drop', {
+    x: { min: 0, max: 1280 }, y: -10, lifespan: 1200, speedY: { min: 320, max: 450 },
+    scale: 1, quantity: 4, emitting: false
+  }).setScrollFactor(0).setDepth(150);
+
+  UIManager.initQuestPanel();
+  this.updateQuestHUD();
+};
+
+ValleyScene.prototype.progressQuest = function(stepIdx, amount) {
+  if (this.state.questIdx !== stepIdx) return;
+  const q = this.state.quests[stepIdx];
+  q.progress += amount;
+  if (q.progress >= q.target) {
+    this.state.gold += q.reward; this.state.xp += 100; this.state.level += 1;
+    this.showFloatingText(this.player.x, this.player.y - 50, `🎉 मिशन पूरा! +${q.reward} G & लेवल ${this.state.level}!`, '#00ffcc');
+    this.state.questIdx = Math.min(this.state.quests.length - 1, this.state.questIdx + 1);
+  }
+  this.updateQuestHUD(); UIManager.refresh();
+};
+
+ValleyScene.prototype.updateQuestHUD = function() {
+  if (!UIManager.questDesc) return;
+  const q = this.state.quests[this.state.questIdx];
+  UIManager.questDesc.setText(`${q.title}\nप्रगति: ${Math.min(q.progress, q.target)} / ${q.target} (इनाम: ${q.reward} G)`);
+  UIManager.levelBadge.setText(`⭐ किसान लेवल: ${this.state.level} | मौसम: ${this.state.weather}`);
+};
+
+ValleyScene.prototype.toggleWeather = function() {
+  const modes = ['साफ़ धूप', 'बारिश 🌧️', 'बर्फ़बारी ❄️'];
+  const next = modes[(modes.indexOf(this.state.weather) + 1) % modes.length];
+  this.state.weather = next;
+  this.rainEmitter.setTexture(next.includes('बर्फ़') ? 'snow_flake' : 'rain_drop');
+  this.rainEmitter.emitting = !next.includes('धूप');
+  this.updateQuestHUD();
+};
+
+const _origCreate = ValleyScene.prototype.create;
+ValleyScene.prototype.create = function() {
+  _origCreate.call(this);
+  this.initAdvancedSystems();
+  this.spawnBossAndWeather();
+  const wBtn = this.add.text(14, 210, '🌦️ मौसम बदलें', { fontSize: '13px', fontStyle: 'bold', backgroundColor: '#1f6fa8', color: '#fff', padding: { x: 8, y: 5 } }).setScrollFactor(0).setDepth(205).setInteractive({ useHandCursor: true });
+  wBtn.on('pointerdown', () => this.toggleWeather());
+};
+
+const _origExec = ValleyScene.prototype.executeTileAction;
+ValleyScene.prototype.executeTileAction = function(col, row) {
+  if (!this.state.inHouse && Math.abs(col - 21) <= 1 && row >= 34) {
+    const fishGold = Phaser.Math.Between(45, 95);
+    this.state.gold += fishGold; this.swingAction();
+    this.showFloatingText(this.player.x, this.player.y - 35, `🎣 सुनहरी मछली पकड़ी! +${fishGold} G`, '#7bed9f');
+    UIManager.refresh(); return;
+  }
+  if (this.rocks[`${col},${row}`]) this.progressQuest(1, 1);
+  _origExec.call(this, col, row);
+};
+
+const _origSwing = ValleyScene.prototype.swingAction;
+ValleyScene.prototype.swingAction = function() {
+  const before = this.monsters ? this.monsters.countActive(true) : 0;
+  _origSwing.call(this);
+  const after = this.monsters ? this.monsters.countActive(true) : 0;
+  if (after < before) { this.progressQuest(0, 1); if (!this.boss || !this.boss.active) this.progressQuest(2, 1); }
+
+};
