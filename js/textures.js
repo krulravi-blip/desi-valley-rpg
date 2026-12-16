@@ -233,10 +233,10 @@ const TextureBuilder = {
 
 TextureBuilder.addExpansionTextures = function(scene) {
   const g = scene.make.graphics({ x: 0, y: 0, add: false });
-  // बारिश की बूँद और बर्फ़ के कण
+  // Rain की बूँद और बर्फ़ के कण
   g.fillStyle(0x74b9ff, 0.85).fillRect(0, 0, 2, 10).generateTexture('rain_drop', 2, 10).clear();
   g.fillStyle(0xffffff, 0.95).fillCircle(3, 3, 3).generateTexture('snow_flake', 6, 6).clear();
-  // मछली पकड़ने का लकड़ी का घाट (Pier) और स्वर्ण अयस्क
+  // मछली पकड़ने का लकड़ी का घाट (Pier) और स्वर्ण Ore
   g.fillStyle(0x6e3b17, 1).fillRect(0, 0, 32, 32).lineStyle(2, 0x3b1d08, 1).strokeRect(0, 0, 32, 32).generateTexture('wood_pier', 32, 32).clear();
   g.fillStyle(0x5d6d7e, 1).fillRoundedRect(3, 6, 26, 20, 6).fillStyle(0xffd700, 1).fillRect(8, 11, 6, 5).fillRect(18, 15, 5, 5).generateTexture('gold_ore_node', 32, 32).clear();
   // महाकाय बॉस मॉन्स्टर (Golem Boss)

@@ -57,11 +57,11 @@ const UIManager = {
     barPanel.fillRoundedRect(230, 636, 820, 70, 12).strokeRoundedRect(230, 636, 820, 70, 12);
 
     const slots = [
-      { id: 'sword', label: '⚔️ तलवार' },
-      { id: 'hoe', label: '⛏️ कुदाल' },
-      { id: 'seed', label: '🌱 बीज' },
-      { id: 'water', label: '💧 पानी' },
-      { id: 'harvest', label: '🌾 कटाई' },
+      { id: 'sword', label: '⚔️ Sword' },
+      { id: 'hoe', label: '⛏️ Hoe' },
+      { id: 'seed', label: '🌱 Seeds' },
+      { id: 'water', label: '💧 Water' },
+      { id: 'harvest', label: '🌾 Harvest' },
       { id: 'craft', label: '🔨 भट्टी/शिल्प' }
     ];
 
@@ -138,7 +138,7 @@ const UIManager = {
     const mn = String(st.minute).padStart(2, '0');
 
     this.zoneText.setText(`📍 ${st.currentZoneName}`);
-    this.resourceText.setText(`⚡${st.energy} | 🌱${st.seeds} | 🌾${st.harvested} | ⛏️${st.ore} अयस्क`);
+    this.resourceText.setText(`⚡${st.energy} | 🌱${st.seeds} | 🌾${st.harvested} | ⛏️${st.ore} Ore`);
     this.weaponInfoText.setText(`⚔️ वर्तमान हथियार: ${st.weaponName} (शक्ति: ${st.swordDmg} DMG)`);
     this.calendarText.setText(`वर्ष ${st.year}/200 • ${st.seasons[st.seasonIndex]} • दिन ${st.day}`);
     this.clockText.setText(`🕒 समय: ${hr}:${mn} (${this.scene.currentPeriod || 'सुबह'})`);
@@ -184,12 +184,12 @@ UIManager.buildWorldMapModal = function() {
   });
 
   const labels = [
-    s.add.text(70, 110, '🏠 तुम्हारा फ़ार्म\n& बोरिंग टैप', { fontSize: '13px', backgroundColor: '#2b1b10', color: '#7bed9f', padding: { x: 5, y: 3 } }),
+    s.add.text(70, 110, '🏠 तुम्हारा फ़ार्म\n& Water Tap', { fontSize: '13px', backgroundColor: '#2b1b10', color: '#7bed9f', padding: { x: 5, y: 3 } }),
     s.add.text(250, 110, '🏪 मेघघाटी बाज़ार\n& सरपंच चौपाल', { fontSize: '13px', backgroundColor: '#1b3b5a', color: '#fff', padding: { x: 5, y: 3 } }),
-    s.add.text(430, 110, '⚔️ लोहार भट्टी', { fontSize: '13px', backgroundColor: '#2c3e50', color: '#ffd700', padding: { x: 5, y: 3 } }),
+    s.add.text(430, 110, '⚔️ Blacksmith Forge', { fontSize: '13px', backgroundColor: '#2c3e50', color: '#ffd700', padding: { x: 5, y: 3 } }),
     s.add.text(550, 100, '🕳️ रहस्यमयी गुफा\n(Cave & Boss)', { fontSize: '13px', backgroundColor: '#17202a', color: '#00cec9', padding: { x: 5, y: 3 } }),
     s.add.text(240, 250, '🚂 रेलवे स्टेशन (सूर्यपुर एक्सप्रेस)', { fontSize: '13px', backgroundColor: '#922b21', color: '#fff', padding: { x: 5, y: 3 } }),
-    s.add.text(250, 385, '🌊 विशाल नीला समंदर एवं मछली घाट', { fontSize: '14px', fontStyle: 'bold', color: '#dff9fb' })
+    s.add.text(250, 385, '🌊 विशाल नीला समंदर एवं Fishing Pier', { fontSize: '14px', fontStyle: 'bold', color: '#dff9fb' })
   ];
 
   this.playerPin = s.add.circle(100, 150, 8, 0xff0000).setStrokeStyle(2, 0xffffff);

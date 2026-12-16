@@ -8,14 +8,14 @@ class ValleyScene extends Phaser.Scene {
 
     this.worldCols = 68; this.worldRows = 44; this.tileSize = 32;
     this.state = {
-      currentZoneName: 'मेघघाटी फ़ार्म एवं मुख्य शहर', inHouse: false, inCave: false, inCity2: false,
-      year: 1, maxYears: 200, seasonIndex: 0, seasons: ['वसंत', 'ग्रीष्म', 'शरद', 'शीत'],
+      currentZoneName: 'Meghghati Farm & Main Town', inHouse: false, inCave: false, inCity2: false,
+      year: 1, maxYears: 200, seasonIndex: 0, seasons: ['Spring', 'Summer', 'Autumn', 'Winter'],
       day: 1, hour: 6, minute: 0, gold: 500, energy: 100, maxEnergy: 100, waterLevel: 100,
-      seeds: 12, harvested: 0, ore: 4, weaponLevel: 1, weaponName: 'लोहे की तलवार Lv.1',
-      swordDmg: 15, selectedTool: 'sword', level: 1, xp: 0, weather: 'साफ़ धूप', questIdx: 0,
+      seeds: 12, harvested: 0, ore: 4, weaponLevel: 1, weaponName: 'लोहे की Sword Lv.1',
+      swordDmg: 15, selectedTool: 'sword', level: 1, xp: 0, weather: 'Sunny', questIdx: 0,
       quests: [
         { title: 'मिशन 1: 3 स्लाइम हराओ', target: 3, progress: 0, reward: 250 },
-        { title: 'मिशन 2: 5 अयस्क तोड़ो', target: 5, progress: 0, reward: 400 },
+        { title: 'मिशन 2: 5 Ore तोड़ो', target: 5, progress: 0, reward: 400 },
         { title: 'मिशन 3: गोलम बॉस हराओ', target: 1, progress: 0, reward: 1000 }
       ]
     };
@@ -44,9 +44,9 @@ class ValleyScene extends Phaser.Scene {
     UIManager.init(this);
     if (UIManager.initQuestPanel) { UIManager.initQuestPanel(); this.updateQuestHUD(); }
 
-    const wBtn = this.add.text(14, 210, '🌦️ मौसम बदलें', { fontSize: '13px', fontStyle: 'bold', backgroundColor: '#1f6fa8', color: '#fff', padding: { x: 8, y: 5 } }).setScrollFactor(0).setDepth(205).setInteractive({ useHandCursor: true });
+    const wBtn = this.add.text(14, 210, '🌦️ Weather', { fontSize: '13px', fontStyle: 'bold', backgroundColor: '#1f6fa8', color: '#fff', padding: { x: 8, y: 5 } }).setScrollFactor(0).setDepth(205).setInteractive({ useHandCursor: true });
     wBtn.on('pointerdown', () => this.toggleWeather());
-    const mapBtn = this.add.text(145, 210, '🗺️ मैप (Stardew)', { fontSize: '13px', fontStyle: 'bold', backgroundColor: '#8c5327', color: '#ffe599', padding: { x: 8, y: 5 } }).setScrollFactor(0).setDepth(205).setInteractive({ useHandCursor: true });
+    const mapBtn = this.add.text(145, 210, '🗺️ World Map', { fontSize: '13px', fontStyle: 'bold', backgroundColor: '#8c5327', color: '#ffe599', padding: { x: 8, y: 5 } }).setScrollFactor(0).setDepth(205).setInteractive({ useHandCursor: true });
     mapBtn.on('pointerdown', () => { if (UIManager.toggleMap) UIManager.toggleMap(); });
 
     this.time.addEvent({ delay: 750, callback: () => this.advanceMinutes(10), loop: true });
@@ -61,17 +61,17 @@ class ValleyScene extends Phaser.Scene {
     }
     const items = [
       this.add.image(18 * 32, 8 * 32, 'farmhouse').setDepth(10),
-      this.add.text(15 * 32, 4 * 32, '🏠 फ़ार्महाउस (अंदर जाएँ)', { fontSize: '12px', backgroundColor: '#2b1b10', color: '#ffe599', padding: { x: 5, y: 2 } }).setDepth(11),
+      this.add.text(15 * 32, 4 * 32, '🏠 Farmhouse (Enter)', { fontSize: '12px', backgroundColor: '#2b1b10', color: '#ffe599', padding: { x: 5, y: 2 } }).setDepth(11),
       this.add.image(24 * 32 + 16, 10 * 32 + 16, 'shipping_bin').setDepth(10),
-      this.add.text(23 * 32, 9 * 32 - 6, 'विक्रय पेटी', { fontSize: '12px', backgroundColor: '#2b1b10', color: '#ffd700', padding: { x: 4, y: 2 } }).setDepth(11),
+      this.add.text(23 * 32, 9 * 32 - 6, 'Shipping Bin', { fontSize: '12px', backgroundColor: '#2b1b10', color: '#ffd700', padding: { x: 4, y: 2 } }).setDepth(11),
       this.add.image(15 * 32 + 16, 12 * 32 + 16, 'water_boring_tap').setDepth(11),
-      this.add.text(13 * 32, 11 * 32 - 4, '🚰 बोरिंग टैप', { fontSize: '12px', backgroundColor: '#154360', color: '#74b9ff', padding: { x: 4, y: 2 } }).setDepth(12),
+      this.add.text(13 * 32, 11 * 32 - 4, '🚰 Water Tap', { fontSize: '12px', backgroundColor: '#154360', color: '#74b9ff', padding: { x: 4, y: 2 } }).setDepth(12),
       this.add.image(33 * 32, 8 * 32, 'shop_building').setDepth(10),
-      this.add.text(30 * 32 + 10, 4 * 32, '🏪 मेघघाटी दुकान (रामू)', { fontSize: '12px', backgroundColor: '#1b3b5a', color: '#ffe599', padding: { x: 5, y: 2 } }).setDepth(11),
+      this.add.text(30 * 32 + 10, 4 * 32, '🏪 General Store (Ramu)', { fontSize: '12px', backgroundColor: '#1b3b5a', color: '#ffe599', padding: { x: 5, y: 2 } }).setDepth(11),
       this.add.image(44 * 32, 8 * 32, 'blacksmith_building').setDepth(10),
-      this.add.text(41 * 32, 4 * 32, '⚔️ लोहार भट्टी', { fontSize: '12px', backgroundColor: '#2c3e50', color: '#ffd700', padding: { x: 5, y: 2 } }).setDepth(11),
+      this.add.text(41 * 32, 4 * 32, '⚔️ Blacksmith Forge', { fontSize: '12px', backgroundColor: '#2c3e50', color: '#ffd700', padding: { x: 5, y: 2 } }).setDepth(11),
       this.add.image(55 * 32, 8 * 32, 'mine_entrance').setDepth(10),
-      this.add.text(52 * 32, 4 * 32, '🕳️ रहस्यमयी गुफा (Cave)', { fontSize: '12px', backgroundColor: '#17202a', color: '#00cec9', padding: { x: 5, y: 2 } }).setDepth(11)
+      this.add.text(52 * 32, 4 * 32, '🕳️ Mystery Cave', { fontSize: '12px', backgroundColor: '#17202a', color: '#00cec9', padding: { x: 5, y: 2 } }).setDepth(11)
     ];
     this.ramu = this.physics.add.sprite(33 * 32, 12 * 32, 'npc_ramu', 0).setDepth(15);
     this.tweens.add({ targets: this.ramu, x: 36 * 32, duration: 3000, yoyo: true, repeat: -1 });
@@ -80,8 +80,8 @@ class ValleyScene extends Phaser.Scene {
     for (let c = 6; c <= 62; c++) this.worldObjects.add(this.add.image(c * 32, 27 * 32, 'rail_track').setOrigin(0, 0).setDepth(2));
     for (let r = 34; r <= 39; r++) this.worldObjects.add(this.add.image(21 * 32, r * 32, 'wood_pier').setOrigin(0, 0).setDepth(5));
     this.train = this.add.image(28 * 32, 26 * 32 + 12, 'express_train').setDepth(12);
-    const trainLbl = this.add.text(25 * 32, 24 * 32 + 10, '🚂 सूर्यपुर एक्सप्रेस ट्रेन', { fontSize: '13px', fontStyle: 'bold', backgroundColor: '#922b21', color: '#fff', padding: { x: 6, y: 3 } }).setDepth(13);
-    const pierLbl = this.add.text(19 * 32, 39 * 32, '🎣 मछली घाट', { fontSize: '12px', backgroundColor: '#154360', color: '#7bed9f', padding: { x: 5, y: 2 } }).setDepth(12);
+    const trainLbl = this.add.text(25 * 32, 24 * 32 + 10, '🚂 Suryapur Express Train', { fontSize: '13px', fontStyle: 'bold', backgroundColor: '#922b21', color: '#fff', padding: { x: 6, y: 3 } }).setDepth(13);
+    const pierLbl = this.add.text(19 * 32, 39 * 32, '🎣 Fishing Pier', { fontSize: '12px', backgroundColor: '#154360', color: '#7bed9f', padding: { x: 5, y: 2 } }).setDepth(12);
     this.worldObjects.addMultiple([...items, this.ramu, this.smith, this.train, trainLbl, pierLbl]);
 
     [[20, 12], [23, 17], [32, 12], [43, 12], [27, 25]].forEach(([lc, lr]) => {
@@ -94,14 +94,14 @@ class ValleyScene extends Phaser.Scene {
     [[59, 13], [61, 15], [63, 14]].forEach(([gc, gr]) => { const gk = this.add.image(gc * 32, gr * 32, 'gold_ore_node').setOrigin(0, 0).setDepth(4); this.rocks[`${gc},${gr}`] = gk; this.worldObjects.add(gk); });
 
     const vList = [
-      { k: 'npc_v1', n: 'मोहन चाचा', x: 24, y: 15, m: 'मोहन चाचा: "बोरिंग टैप से पानी भरकर फसल सींचो!"' },
-      { k: 'npc_v2', n: 'राधा देवी', x: 29, y: 14, m: 'राधा देवी: "बाज़ार में फसलों के बढ़िया दाम मिल रहे हैं।"' },
+      { k: 'npc_v1', n: 'मोहन चाचा', x: 24, y: 15, m: 'मोहन चाचा: "Water Tap से Water भरकर Crops सींचो!"' },
+      { k: 'npc_v2', n: 'राधा देवी', x: 29, y: 14, m: 'राधा देवी: "बाज़ार में Cropsों के बढ़िया दाम मिल रहे हैं।"' },
       { k: 'npc_v3', n: 'कबीर', x: 22, y: 33, m: 'कबीर: "समंदर की लहरें शांत हैं, घाट पर मछली पकड़ो!"' },
       { k: 'npc_v4', n: 'बबलू', x: 37, y: 16, m: 'बबलू: "सूर्यपुर जाने वाली एक्सप्रेस ट्रेन तैयार है!"' },
       { k: 'npc_v5', n: 'मीरा', x: 31, y: 20, m: 'मीरा: "शाम होते ही गाँव की लालटेनें चमक उठती हैं।"' },
       { k: 'npc_v6', n: 'जग्गू', x: 51, y: 11, m: 'जग्गू: "गुफा के अंदर नीले क्रिस्टल और बड़ा बॉस है!"' },
       { k: 'npc_v7', n: 'लक्ष्मी', x: 17, y: 18, m: 'लक्ष्मी: "तुम्हारे खेत की मिट्टी बहुत उपजाऊ है!"' },
-      { k: 'npc_v8', n: 'आर्यन', x: 42, y: 15, m: 'आर्यन: "लोहार भट्टी में जाकर अपनी तलवार अपग्रेड करो।"' }
+      { k: 'npc_v8', n: 'आर्यन', x: 42, y: 15, m: 'आर्यन: "Blacksmith Forge में जाकर अपनी Sword अपग्रेड करो।"' }
     ];
     vList.forEach((v, idx) => {
       this.createCharacterAnims(v.k, `v_${idx}`);
@@ -119,37 +119,37 @@ class ValleyScene extends Phaser.Scene {
     }});
   }
   enterFarmhouseInterior() {
-    this.state.inHouse = true; this.state.currentZoneName = '🏠 फ़ार्महाउस के अंदर';
+    this.state.inHouse = true; this.state.currentZoneName = '🏠 Inside Farmhouse';
     this.worldObjects.setVisible(false); this.monsters.setVisible(false); this.interiorObjects.clear(true, true);
     for (let r = 8; r <= 20; r++) for (let c = 14; c <= 28; c++) this.interiorObjects.add(this.add.image(c * 32, r * 32, 'tile_wood_floor').setOrigin(0, 0).setDepth(1));
-    this.interiorObjects.addMultiple([this.add.image(16 * 32, 11 * 32, 'indoor_bed').setDepth(5), this.add.text(15 * 32, 9 * 32, '🛏️ बिस्तर (सोएँ)', { fontSize: '12px', backgroundColor: '#4a235a', color: '#fff', padding: { x: 4, y: 2 } }).setDepth(6), this.add.text(20 * 32, 19 * 32, '🚪 बाहर निकलें', { fontSize: '14px', fontStyle: 'bold', backgroundColor: '#922b21', color: '#ffe599', padding: { x: 8, y: 4 } }).setDepth(6)]);
+    this.interiorObjects.addMultiple([this.add.image(16 * 32, 11 * 32, 'indoor_bed').setDepth(5), this.add.text(15 * 32, 9 * 32, '🛏️ Bed (Sleep & Save)', { fontSize: '12px', backgroundColor: '#4a235a', color: '#fff', padding: { x: 4, y: 2 } }).setDepth(6), this.add.text(20 * 32, 19 * 32, '🚪 Exit Outside', { fontSize: '14px', fontStyle: 'bold', backgroundColor: '#922b21', color: '#ffe599', padding: { x: 8, y: 4 } }).setDepth(6)]);
     this.player.setPosition(21 * 32, 17 * 32); UIManager.refresh();
   }
 
   enterCaveInterior() {
-    this.state.inCave = true; this.state.currentZoneName = '🕳️ रहस्यमयी गुफा (तल-1)';
+    this.state.inCave = true; this.state.currentZoneName = '🕳️ Mystery Cave (Floor 1)';
     this.worldObjects.setVisible(false); this.interiorObjects.clear(true, true);
     for (let r = 6; r <= 24; r++) for (let c = 12; c <= 34; c++) this.interiorObjects.add(this.add.image(c * 32, r * 32, 'tile_mine_floor').setOrigin(0, 0).setDepth(1));
     [[16, 10], [28, 12], [20, 18], [30, 19]].forEach(([cc, cr]) => { const cry = this.add.image(cc * 32, cr * 32, 'cave_crystal').setOrigin(0, 0).setDepth(4); this.rocks[`cave_${cc},${cr}`] = cry; this.interiorObjects.add(cry); });
-    this.interiorObjects.add(this.add.text(21 * 32, 23 * 32, '🚪 गुफा से बाहर निकलें', { fontSize: '14px', fontStyle: 'bold', backgroundColor: '#922b21', color: '#ffe599', padding: { x: 8, y: 4 } }).setDepth(6));
+    this.interiorObjects.add(this.add.text(21 * 32, 23 * 32, '🚪 गुफा से Exit Outside', { fontSize: '14px', fontStyle: 'bold', backgroundColor: '#922b21', color: '#ffe599', padding: { x: 8, y: 4 } }).setDepth(6));
     this.player.setPosition(22 * 32, 21 * 32); UIManager.refresh();
   }
 
   exitToOverworld(px, py) {
     this.state.inHouse = false; this.state.inCave = false;
-    this.state.currentZoneName = this.state.inCity2 ? '🏙️ सूर्यपुर मेट्रो सिटी' : 'मेघघाटी फ़ार्म एवं मुख्य शहर';
+    this.state.currentZoneName = this.state.inCity2 ? '🏙️ Suryapur Metro City' : 'Meghghati Farm & Main Town';
     this.interiorObjects.clear(true, true); this.worldObjects.setVisible(true); this.monsters.setVisible(true);
     this.player.setPosition(px, py); this.updateLightingByTime(); UIManager.refresh();
   }
 
   openCraftingOrBlacksmith() {
     const nextLv = this.state.weaponLevel + 1, costGold = nextLv * 120, costOre = nextLv * 2;
-    const nextName = `महातलवार Lv.${nextLv}`;
-    UIManager.showModal('⚔️ लोहार भट्टी', `वर्तमान: ${this.state.weaponName} (${this.state.swordDmg} DMG)\nअगला: ${nextName} (${this.state.swordDmg + 12} DMG)\nलागत: ${costGold} G + ${costOre} अयस्क`, `🔨 ${nextName} गढ़ें`, () => {
+    const nextName = `महाSword Lv.${nextLv}`;
+    UIManager.showModal('⚔️ Blacksmith Forge', `वर्तमान: ${this.state.weaponName} (${this.state.swordDmg} DMG)\nअगला: ${nextName} (${this.state.swordDmg + 12} DMG)\nलागत: ${costGold} G + ${costOre} Ore`, `🔨 ${nextName} गढ़ें`, () => {
       if (this.state.gold >= costGold && this.state.ore >= costOre) {
         this.state.gold -= costGold; this.state.ore -= costOre; this.state.weaponLevel = nextLv; this.state.weaponName = nextName; this.state.swordDmg += 12;
         UIManager.modalContainer.setVisible(false); this.showFloatingText(this.player.x, this.player.y - 40, `नया हथियार: ${nextName}!`, '#ffd700');
-      } else this.showFloatingText(this.player.x, this.player.y - 40, 'सोना या अयस्क कम है!', '#ff4d4d');
+      } else this.showFloatingText(this.player.x, this.player.y - 40, 'Gold या Ore कम है!', '#ff4d4d');
     });
   }
 
@@ -179,7 +179,7 @@ class ValleyScene extends Phaser.Scene {
   }
 
   toggleWeather() {
-    const modes = ['साफ़ धूप', 'बारिश 🌧️', 'बर्फ़बारी ❄️'];
+    const modes = ['Sunny', 'Rain 🌧️', 'Snow ❄️'];
     this.state.weather = modes[(modes.indexOf(this.state.weather) + 1) % modes.length];
     this.rainEmitter.setTexture(this.state.weather.includes('बर्फ़') ? 'snow_flake' : 'rain_drop');
     this.rainEmitter.emitting = !this.state.weather.includes('धूप');
@@ -197,7 +197,7 @@ class ValleyScene extends Phaser.Scene {
     if (!UIManager.questDesc) return;
     const q = this.state.quests[this.state.questIdx];
     UIManager.questDesc.setText(`${q.title}\nप्रगति: ${Math.min(q.progress, q.target)} / ${q.target} (${q.reward} G)`);
-    UIManager.levelBadge.setText(`⭐ लेवल: ${this.state.level} | मौसम: ${this.state.weather}`);
+    UIManager.levelBadge.setText(`⭐ Level: ${this.state.level} | Weather: ${this.state.weather}`);
   }
 
   setupControls() {
@@ -238,14 +238,14 @@ class ValleyScene extends Phaser.Scene {
     if (nearV) { this.showFloatingText(nearV.x, nearV.y - 52, nearV.dialog, '#ffe599'); return; }
     if (Math.abs(col - 18) <= 1 && Math.abs(row - 9) <= 1) return this.enterFarmhouseInterior();
     if (Math.abs(col - 55) <= 2 && Math.abs(row - 9) <= 2) return this.enterCaveInterior();
-    if (Math.abs(col - 15) <= 1 && Math.abs(row - 12) <= 1) { this.state.waterLevel = 100; this.showFloatingText(this.player.x, this.player.y - 35, '🚰 बोरिंग टैप से पानी भर गया!', '#74b9ff'); return; }
+    if (Math.abs(col - 15) <= 1 && Math.abs(row - 12) <= 1) { this.state.waterLevel = 100; this.showFloatingText(this.player.x, this.player.y - 35, '🚰 Water Tap से Water भर गया!', '#74b9ff'); return; }
     if (Math.abs(col - 21) <= 1 && row >= 34) { const fg = Phaser.Math.Between(45, 95); this.state.gold += fg; this.swingAction(); this.showFloatingText(this.player.x, this.player.y - 35, `🎣 मछली पकड़ी! +${fg} G`, '#7bed9f'); UIManager.refresh(); return; }
     if (Math.abs(col - 24) <= 1 && Math.abs(row - 10) <= 1) { if (this.state.harvested > 0) { const e = this.state.harvested * 70; this.state.gold += e; this.state.harvested = 0; this.showFloatingText(this.player.x, this.player.y - 30, `+${e} G बिक्री!`, '#ffd700'); UIManager.refresh(); } return; }
-    if (Math.abs(col - 33) <= 2 && Math.abs(row - 10) <= 3) { UIManager.showModal('🏪 मेघघाटी दुकान', '10 बीज = 80 G', '🌱 10 बीज खरीदें', () => { if (this.state.gold >= 80) { this.state.gold -= 80; this.state.seeds += 10; } }); return; }
+    if (Math.abs(col - 33) <= 2 && Math.abs(row - 10) <= 3) { UIManager.showModal('🏪 मेघघाटी दुकान', '10 Seeds = 80 G', '🌱 10 Seeds खरीदें', () => { if (this.state.gold >= 80) { this.state.gold -= 80; this.state.seeds += 10; } }); return; }
     if (Math.abs(col - 44) <= 2 && Math.abs(row - 10) <= 3) return this.openCraftingOrBlacksmith();
-    if (Math.abs(col - 28) <= 3 && Math.abs(row - 26) <= 2) { this.state.inCity2 = !this.state.inCity2; this.state.currentZoneName = this.state.inCity2 ? '🏙️ सूर्यपुर मेट्रो सिटी' : 'मेघघाटी फ़ार्म एवं मुख्य शहर'; this.showFloatingText(this.player.x, this.player.y - 40, '🚂 शहर बदल गया!', '#ffd700'); UIManager.refresh(); return; }
+    if (Math.abs(col - 28) <= 3 && Math.abs(row - 26) <= 2) { this.state.inCity2 = !this.state.inCity2; this.state.currentZoneName = this.state.inCity2 ? '🏙️ Suryapur Metro City' : 'Meghghati Farm & Main Town'; this.showFloatingText(this.player.x, this.player.y - 40, '🚂 शहर बदल गया!', '#ffd700'); UIManager.refresh(); return; }
     const x = col * 32, y = row * 32, key = `${col},${row}`, tool = this.state.selectedTool;
-    if (this.rocks[key]) { this.swingAction(); this.rocks[key].destroy(); delete this.rocks[key]; this.state.ore += 2; this.progressQuest(1, 1); this.showFloatingText(x + 16, y, '+2 अयस्क!', '#e67e22'); UIManager.refresh(); return; }
+    if (this.rocks[key]) { this.swingAction(); this.rocks[key].destroy(); delete this.rocks[key]; this.state.ore += 2; this.progressQuest(1, 1); this.showFloatingText(x + 16, y, '+2 Ore!', '#e67e22'); UIManager.refresh(); return; }
     if (tool === 'sword') return this.swingAction();
     if (row >= 33) return;
     if (tool === 'hoe' && !this.soilMap[key]) { this.swingAction(); const sp = this.add.image(x, y, 'tile_soil_dry').setOrigin(0, 0).setDepth(1); this.worldObjects.add(sp); this.soilMap[key] = { watered: false, cropStage: 0, sprite: sp, cropSprite: null }; }
@@ -302,7 +302,7 @@ ValleyScene.prototype.create = function(data) {
     this.showFloatingText(this.player.x, this.player.y - 45, '💾 पुराना सेव लोड हो गया!', '#00ffcc');
   }
 
-  const endBtn = this.add.text(295, 210, '🏆 समारोह (Ending)', {
+  const endBtn = this.add.text(295, 210, '🏆 Ending', {
     fontSize: '13px', fontStyle: 'bold', backgroundColor: '#922b21', color: '#ffd700', padding: { x: 8, y: 5 }
   }).setScrollFactor(0).setDepth(205).setInteractive({ useHandCursor: true });
   endBtn.on('pointerdown', () => {
