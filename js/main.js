@@ -810,22 +810,3 @@ ValleyScene.prototype.executeTileAction = function(col, row) {
 
   _prevExec2.call(this, col, row);
 };
-
-const _prevCreate2 = ValleyScene.prototype.create;
-ValleyScene.prototype.create = function() {
-  _prevCreate2.call(this);
-  this.buildRealisticWorldAndVillagers();
-
-  // ऊपर बाएँ कोने में '🗺️ मैप' बटन जोड़ें
-  const mapBtn = this.add.text(145, 210, '🗺️ मैप (Stardew)', {
-    fontSize: '13px', fontStyle: 'bold', backgroundColor: '#8c5327', color: '#ffe599', padding: { x: 8, y: 5 }
-  }).setScrollFactor(0).setDepth(205).setInteractive({ useHandCursor: true });
-  mapBtn.on('pointerdown', () => UIManager.toggleMap());
-};
-
-const _prevUpdate2 = ValleyScene.prototype.update;
-ValleyScene.prototype.update = function() {
-  _prevUpdate2.call(this);
-  if (this.villagers) {
-    this.villagers.forEach(v => v.lbl.setPosition(v.x - 24, v.y - 42));
-  }
