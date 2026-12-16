@@ -244,3 +244,32 @@ TextureBuilder.addExpansionTextures = function(scene) {
   g.fillStyle(0xff0000, 1).fillRect(14, 18, 8, 6).fillRect(34, 18, 8, 6).generateTexture('boss_golem', 56, 56).destroy();
   this.createCharacterSheet(scene, 'npc_sarpanch', '#8e44ad', '#f1c40f');
 };
+
+TextureBuilder.addRealisticPack = function(scene) {
+  const g = scene.make.graphics({ x: 0, y: 0, add: false });
+
+  // 1. गहरा समंदर और सफेद झाग वाली लहरें (Ocean + Foam)
+  g.fillStyle(0x0b4870, 1).fillRect(0, 0, 32, 32);
+  g.fillStyle(0x146ca4, 1).fillRect(2, 6, 16, 4).fillRect(14, 20, 16, 4);
+  g.fillStyle(0xdff9fb, 0.85).fillRect(4, 4, 12, 2).fillRect(16, 18, 12, 2);
+  g.generateTexture('tile_deep_ocean', 32, 32).clear();
+
+  // 2. वाटर बोरिंग / हैंडपंप टैप (Water Boring Tap)
+  g.fillStyle(0x7f8c8d, 1).fillRect(10, 18, 12, 14).fillStyle(0x2980b9, 1).fillRect(12, 6, 8, 14);
+  g.fillStyle(0xe74c3c, 1).fillRect(6, 8, 12, 3).fillStyle(0x74b9ff, 0.9).fillCircle(22, 16, 3);
+  g.generateTexture('water_boring_tap', 32, 32).clear();
+
+  // 3. गुफा की दीवार व चमकते क्रिस्टल (Cave Wall & Crystals)
+  g.fillStyle(0x1e2229, 1).fillRect(0, 0, 32, 32).lineStyle(2, 0x111317, 1).strokeRect(0, 0, 32, 32);
+  g.fillStyle(0x00cec9, 1).fillTriangle(16, 6, 10, 22, 22, 22);
+  g.generateTexture('cave_crystal', 32, 32).destroy();
+
+  // 8 अलग-अलग गाँव वाले (चलने-फिरने और बात करने वाले NPCs)
+  const villagers = [
+    ['npc_v1', '#e67e22', '#2c3e50'], ['npc_v2', '#9b59b6', '#f1c40f'],
+    ['npc_v3', '#16a085', '#ecf0f1'], ['npc_v4', '#c0392b', '#34495e'],
+    ['npc_v5', '#27ae60', '#d35400'], ['npc_v6', '#2980b9', '#f39c12'],
+    ['npc_v7', '#d35400', '#1abc9c'], ['npc_v8', '#8e44ad', '#bdc3c7']
+  ];
+  villagers.forEach(([key, shirt, hat]) => this.createCharacterSheet(scene, key, shirt, hat));
+};

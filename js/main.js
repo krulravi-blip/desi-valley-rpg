@@ -654,3 +654,159 @@ ValleyScene.prototype.swingAction = function() {
   if (after < before) { this.progressQuest(0, 1); if (!this.boss || !this.boss.active) this.progressQuest(2, 1); }
 
 };
+
+ValleyScene.prototype.buildRealisticWorldAndVillagers = function() {
+  TextureBuilder.addRealisticPack(this);
+  this.state.waterLevel = 100;
+  this.state.inCave = false;
+
+  // 1. नीचे की तरफ़ गहरा समंदर (Ocean) व चलती लहरें
+  for (let r = 39; r < this.worldRows; r++) {
+    for (let c = 0; c < this.worldCols; c++) {
+      const oc = this.add.image(c * 32, r * 32, 'tile_deep_ocean').setOrigin(0, 0).setDepth(1);
+      this.worldObjects.add(oc);
+    }
+  }
+
+  // 2. खेत के पास वाटर बोरिंग टैप (पानी भरने का नल)
+  this.boringTap = this.add.image(15 * 32 + 16, 12 * 32 + 16, 'water_boring_tap').setDepth(11);
+  this.boringLbl = this.add.text(13 * 32, 11 * 32 - 4, '🚰 बोरिंग टैप (पानी भरें)', {
+    fontSize: '12px', backgroundColor: '#154360', color: '#74b9ff', padding: { x: 4, y: 2 }
+  }).setDepth(12);
+  this.worldObjects.addMultiple([this.boringTap, this.boringLbl]);
+
+  // 3. 8 जीवित ग्रामीण (चलते-फिरते और टैप करने पर हिंदी में बात करते हुए)
+  const villagerData = [
+    { key: 'npc_v1', name: 'मोहन चाचा', x: 24, y: 15, msg: 'मोहन चाचा: "सुबह-सुबह बोरिंग टैप से पानी भर लेना, फसल हरी रहेगी!"' },
+    { key: 'npc_v2', name: 'राधा देवी', x: 29, y: 14, msg: 'राधा देवी: "आज बाज़ार में टमाटर और फूलों के अच्छे दाम मिल रहे हैं।"' },
+    { key: 'npc_v3', name: 'कबीर (मछुआरा)', x: 22, y: 33, msg: 'कबीर: "समंदर की लहरें शांत हैं, घाट पर बड़ी मछलियाँ मिलेंगी!"' },
+    { key: 'npc_v4', name: 'बबलू', x: 37, y: 16, msg: 'बबलू: "सूर्यपुर जाने वाली ट्रेन अब तैयार खड़ी है, टिकट मुफ़्त है!"' },
+    { key: 'npc_v5', name: 'मीरा', x: 31, y: 20, msg: 'मीरा: "मेघघाटी की हवा कितनी ताज़ी है, शाम को लालटेनें जल उठेंगी।"' },
+    { key: 'npc_v6', name: 'जग्गू (खनिक)', x: 51, y: 11, msg: 'जग्गू: "संभलकर! उत्तर की गुफा के अंदर नीले क्रिस्टल और बड़ा बॉस है।"' },
+    { key: 'npc_v7', name: 'लक्ष्मी', x: 17, y: 18, msg: 'लक्ष्मी: "तुम्हारे खेत की मिट्टी बहुत उपजाऊ है किसान भाई!"' },
+    { key: 'npc_v8', name: 'आर्यन', x: 42, y: 15, msg: 'आर्यन: "लोहार भट्टी में अयस्क ले जाओ, वह तुम्हारी तलवार चमका देगा।"' }
+  ];
+
+  this.villagers = [];
+  villagerData.forEach((v, idx) => {
+    this.createCharacterAnims(v.key, `v_${idx}`);
+    const sp = this.physics.add.sprite(v.x * 32, v.y * 32, v.key, 0).setDepth(15);
+    const lbl = this.add.text(v.x * 32 - 24, v.y * 32 - 42, v.name, {
+      fontSize: '11px', backgroundColor: '#2c3e50', color: '#ffe599', padding: { x: 4, y: 1 }
+    }).setDepth(16);
+    sp.dialog = v.msg; sp.lbl = lbl; sp.prefix = `v_${idx}`;
+    this.villagers.push(sp);
+    this.worldObjects.addMultiple([sp, lbl]);
+  });
+
+  // हर 2.5 सेकंड में सभी 8 बंदे अपने आप चलेंगे-फिरेंगे
+  this.time.addEvent({
+    delay: 2500, loop: true,
+    callback: () => {
+      if (this.state.inHouse || this.state.inCave) return;
+      this.villagers.forEach(v => {
+        const move = Phaser.Utils.Array.GetRandom([
+          { vx: 42, vy: 0, dir: 'right' }, { vx: -42, vy: 0, dir: 'left' },
+          { vx: 0, vy: 42, dir: 'down' }, { vx: 0, vy: -42, dir: 'up' }, { vx: 0, vy: 0, dir: 'idle' }
+        ]);
+        v.setVelocity(move.vx, move.vy);
+        v.anims.play(move.dir === 'idle' ? `${v.prefix}_idle_down` : `${v.prefix}_walk_${move.dir}`, true);
+      });
+    }
+  });
+};
+
+ValleyScene.prototype.enterCaveInterior = function() {
+  this.state.inCave = true;
+  this.state.currentZoneName = '🕳️ मेघघाटी रहस्यमयी गुफा (तल-1)';
+  this.worldObjects.setVisible(false);
+  this.interiorObjects.clear(true, true);
+
+  for (let r = 6; r <= 24; r++) {
+    for (let c = 12; c <= 34; c++) {
+      this.interiorObjects.add(this.add.image(c * 32, r * 32, 'tile_mine_floor').setOrigin(0, 0).setDepth(1));
+    }
+  }
+  // गुफा के अंदर चमकते नीले क्रिस्टल और स्वर्ण अयस्क
+  [[16, 10], [28, 12], [20, 18], [30, 19], [24, 9]].forEach(([cc, cr]) => {
+    const cry = this.add.image(cc * 32, cr * 32, 'cave_crystal').setOrigin(0, 0).setDepth(4);
+    this.rocks[`cave_${cc},${cr}`] = cry;
+    this.interiorObjects.add(cry);
+  });
+
+  const exitCave = this.add.text(21 * 32, 23 * 32, '🚪 गुफा से बाहर निकलें', {
+    fontSize: '14px', fontStyle: 'bold', backgroundColor: '#922b21', color: '#ffe599', padding: { x: 8, y: 4 }
+  }).setDepth(6);
+  this.interiorObjects.add(exitCave);
+
+  this.player.setPosition(22 * 32, 21 * 32);
+  this.dayNightOverlay.setFillStyle(0x05070d, 0.45);
+  UIManager.refresh();
+};
+
+ValleyScene.prototype.exitCaveInterior = function() {
+  this.state.inCave = false;
+  this.state.currentZoneName = 'मेघघाटी फ़ार्म एवं मुख्य शहर';
+  this.interiorObjects.clear(true, true);
+  this.worldObjects.setVisible(true);
+  this.player.setPosition(55 * 32, 11 * 32);
+  this.updateLightingByTime();
+  UIManager.refresh();
+};
+
+const _prevCreate2 = ValleyScene.prototype.create;
+ValleyScene.prototype.create = function() {
+  _prevCreate2.call(this);
+  this.buildRealisticWorldAndVillagers();
+
+  // ऊपर बाएँ कोने में '🗺️ मैप' बटन जोड़ें
+  const mapBtn = this.add.text(145, 210, '🗺️ मैप (Stardew)', {
+    fontSize: '13px', fontStyle: 'bold', backgroundColor: '#8c5327', color: '#ffe599', padding: { x: 8, y: 5 }
+  }).setScrollFactor(0).setDepth(205).setInteractive({ useHandCursor: true });
+  mapBtn.on('pointerdown', () => UIManager.toggleMap());
+};
+
+const _prevUpdate2 = ValleyScene.prototype.update;
+ValleyScene.prototype.update = function() {
+  _prevUpdate2.call(this);
+  if (this.villagers) {
+    this.villagers.forEach(v => v.lbl.setPosition(v.x - 24, v.y - 42));
+  }
+};
+
+const _prevExec2 = ValleyScene.prototype.executeTileAction;
+ValleyScene.prototype.executeTileAction = function(col, row) {
+  // गुफा के अंदर के एक्शन
+  if (this.state.inCave) {
+    const cKey = `cave_${col},${row}`;
+    if (this.rocks[cKey]) {
+      this.swingAction(); this.rocks[cKey].destroy(); delete this.rocks[cKey];
+      this.state.ore += 4; this.state.gold += 80;
+      this.showFloatingText(col * 32, row * 32, '+4 नीला क्रिस्टल अयस्क & +80 G!', '#00cec9');
+      UIManager.refresh(); return;
+    }
+    if (row >= 22) this.exitCaveInterior();
+    return;
+  }
+
+  // 1. गुफा के द्वार पर टैप करने से गुफा के अंदर प्रवेश
+  if (Math.abs(col - 55) <= 2 && Math.abs(row - 9) <= 2) return this.enterCaveInterior();
+
+  // 2. वाटर बोरिंग टैप पर पानी भरना
+  if (Math.abs(col - 15) <= 1 && Math.abs(row - 12) <= 1) {
+    this.state.waterLevel = 100;
+    this.showFloatingText(this.player.x, this.player.y - 35, '🚰 बोरिंग टैप से पानी की टंकी 100% भर गई!', '#74b9ff');
+    return;
+  }
+
+  // 3. किसी भी ग्रामीण (NPC) के पास टैप करने पर हिंदी में बातचीत
+  if (this.villagers) {
+    const nearV = this.villagers.find(v => Phaser.Math.Distance.Between(this.player.x, this.player.y, v.x, v.y) < 62);
+    if (nearV) {
+      this.showFloatingText(nearV.x, nearV.y - 52, nearV.dialog, '#ffe599');
+      return;
+    }
+  }
+
+  _prevExec2.call(this, col, row);
+};

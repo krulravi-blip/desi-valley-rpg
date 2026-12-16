@@ -164,3 +164,50 @@ UIManager.initQuestPanel = function() {
     fontSize: '13px', fontStyle: 'bold', color: '#ffd700'
   }).setScrollFactor(0).setDepth(201);
 };
+
+UIManager.buildWorldMapModal = function() {
+  const s = this.scene;
+  this.mapContainer = s.add.container(290, 120).setScrollFactor(0).setDepth(350).setVisible(false);
+
+  const bg = s.add.graphics();
+  bg.fillStyle(0x1b1209, 0.96).lineStyle(4, 0xf1c40f, 1);
+  bg.fillRoundedRect(0, 0, 700, 460, 16).strokeRoundedRect(0, 0, 700, 460, 16);
+
+  // मैप के अंदर ज़मीन, शहर, खदान, रेलवे और समंदर का नक्शा
+  bg.fillStyle(0x4a8c38, 1).fillRect(30, 60, 640, 270); // हरी घाटी
+  bg.fillStyle(0xebd291, 1).fillRect(30, 330, 640, 30); // सुनहरा बीच
+  bg.fillStyle(0x0b4870, 1).fillRect(30, 360, 640, 70); // गहरा समंदर (Ocean)
+  bg.fillStyle(0xc9965b, 1).fillRect(30, 180, 640, 16); // मुख्य सड़क
+
+  const title = s.add.text(30, 18, '🗺️ मेघघाटी एवं सूर्यपुर का पूरा नक्शा (Stardew World Map)', {
+    fontSize: '18px', fontStyle: 'bold', color: '#ffd700'
+  });
+
+  const labels = [
+    s.add.text(70, 110, '🏠 तुम्हारा फ़ार्म\n& बोरिंग टैप', { fontSize: '13px', backgroundColor: '#2b1b10', color: '#7bed9f', padding: { x: 5, y: 3 } }),
+    s.add.text(250, 110, '🏪 मेघघाटी बाज़ार\n& सरपंच चौपाल', { fontSize: '13px', backgroundColor: '#1b3b5a', color: '#fff', padding: { x: 5, y: 3 } }),
+    s.add.text(430, 110, '⚔️ लोहार भट्टी', { fontSize: '13px', backgroundColor: '#2c3e50', color: '#ffd700', padding: { x: 5, y: 3 } }),
+    s.add.text(550, 100, '🕳️ रहस्यमयी गुफा\n(Cave & Boss)', { fontSize: '13px', backgroundColor: '#17202a', color: '#00cec9', padding: { x: 5, y: 3 } }),
+    s.add.text(240, 250, '🚂 रेलवे स्टेशन (सूर्यपुर एक्सप्रेस)', { fontSize: '13px', backgroundColor: '#922b21', color: '#fff', padding: { x: 5, y: 3 } }),
+    s.add.text(250, 385, '🌊 विशाल नीला समंदर एवं मछली घाट', { fontSize: '14px', fontStyle: 'bold', color: '#dff9fb' })
+  ];
+
+  this.playerPin = s.add.circle(100, 150, 8, 0xff0000).setStrokeStyle(2, 0xffffff);
+  const closeMap = s.add.text(580, 16, '✖ बंद करें', {
+    fontSize: '14px', fontStyle: 'bold', backgroundColor: '#c0392b', color: '#fff', padding: { x: 10, y: 5 }
+  }).setInteractive({ useHandCursor: true });
+  closeMap.on('pointerdown', () => this.mapContainer.setVisible(false));
+
+  this.mapContainer.add([bg, title, ...labels, this.playerPin, closeMap]);
+};
+
+UIManager.toggleMap = function() {
+  if (!this.mapContainer) this.buildWorldMapModal();
+  const vis = !this.mapContainer.visible;
+  if (vis) {
+    const px = 30 + (this.scene.player.x / (this.scene.worldCols * 32)) * 640;
+    const py = 60 + (this.scene.player.y / (this.scene.worldRows * 32)) * 360;
+    this.playerPin.setPosition(px, py);
+  }
+  this.mapContainer.setVisible(vis);
+};
