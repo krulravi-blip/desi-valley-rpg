@@ -1,0 +1,147 @@
+const UIManager = {
+  init(scene) {
+    this.scene = scene;
+    this.toolButtons = {};
+    this.buildTopPanels();
+    this.buildWeaponAndToolPanel();
+    this.buildDialogModal();
+    this.refresh();
+  },
+
+  buildTopPanels() {
+    const s = this.scene;
+
+    const leftPanel = s.add.graphics().setScrollFactor(0).setDepth(200);
+    leftPanel.fillStyle(0x24150b, 0.94).lineStyle(3, 0xd49b4b, 1);
+    leftPanel.fillRoundedRect(14, 14, 370, 86, 10).strokeRoundedRect(14, 14, 370, 86, 10);
+
+    this.zoneText = s.add.text(26, 22, '📍 मेघघाटी फ़ार्म एवं शहर', {
+      fontSize: '15px', fontStyle: 'bold', color: '#7bed9f'
+    }).setScrollFactor(0).setDepth(201);
+
+    const skipBtn = s.add.text(260, 20, '⏩ +3 घंटे', {
+      fontSize: '13px', fontStyle: 'bold', backgroundColor: '#1f6fa8', color: '#ffffff', padding: { x: 8, y: 4 }
+    }).setScrollFactor(0).setDepth(202).setInteractive({ useHandCursor: true });
+    skipBtn.on('pointerdown', () => s.advanceMinutes(180));
+
+    this.resourceText = s.add.text(26, 50, '', {
+      fontSize: '14px', fontStyle: 'bold', color: '#ffffff'
+    }).setScrollFactor(0).setDepth(201);
+
+    this.weaponInfoText = s.add.text(26, 73, '', {
+      fontSize: '13px', color: '#ffe599'
+    }).setScrollFactor(0).setDepth(201);
+
+    const rightPanel = s.add.graphics().setScrollFactor(0).setDepth(200);
+    rightPanel.fillStyle(0x24150b, 0.94).lineStyle(3, 0xd49b4b, 1);
+    rightPanel.fillRoundedRect(906, 14, 360, 86, 10).strokeRoundedRect(906, 14, 360, 86, 10);
+
+    this.calendarText = s.add.text(920, 22, '', {
+      fontSize: '15px', fontStyle: 'bold', color: '#ffe599'
+    }).setScrollFactor(0).setDepth(201);
+
+    this.clockText = s.add.text(920, 48, '', {
+      fontSize: '15px', fontStyle: 'bold', color: '#ffffff'
+    }).setScrollFactor(0).setDepth(201);
+
+    this.goldText = s.add.text(920, 72, '', {
+      fontSize: '15px', fontStyle: 'bold', color: '#ffd700'
+    }).setScrollFactor(0).setDepth(201);
+  },
+
+  buildWeaponAndToolPanel() {
+    const s = this.scene;
+
+    const barPanel = s.add.graphics().setScrollFactor(0).setDepth(200);
+    barPanel.fillStyle(0x24150b, 0.95).lineStyle(3, 0xd49b4b, 1);
+    barPanel.fillRoundedRect(230, 636, 820, 70, 12).strokeRoundedRect(230, 636, 820, 70, 12);
+
+    const slots = [
+      { id: 'sword', label: '⚔️ तलवार' },
+      { id: 'hoe', label: '⛏️ कुदाल' },
+      { id: 'seed', label: '🌱 बीज' },
+      { id: 'water', label: '💧 पानी' },
+      { id: 'harvest', label: '🌾 कटाई' },
+      { id: 'craft', label: '🔨 भट्टी/शिल्प' }
+    ];
+
+    slots.forEach((slot, idx) => {
+      const btn = s.add.text(248 + idx * 132, 652, slot.label, {
+        fontSize: '15px',
+        fontStyle: 'bold',
+        backgroundColor: '#3d2514',
+        padding: { x: 10, y: 9 },
+        color: '#ffffff'
+      }).setScrollFactor(0).setDepth(202).setInteractive({ useHandCursor: true });
+
+      btn.on('pointerdown', () => {
+        if (slot.id === 'craft') {
+          s.openCraftingOrBlacksmith();
+        } else {
+          this.selectSlot(slot.id);
+        }
+      });
+      this.toolButtons[slot.id] = btn;
+    });
+
+    this.selectSlot(s.state.selectedTool);
+  },
+
+  selectSlot(id) {
+    this.scene.state.selectedTool = id;
+    Object.keys(this.toolButtons).forEach(k => {
+      this.toolButtons[k].setStyle({
+        backgroundColor: k === id ? '#a35d27' : '#3d2514',
+        color: k === id ? '#ffe599' : '#ffffff'
+      });
+    });
+  },
+
+  buildDialogModal() {
+    const s = this.scene;
+    this.modalContainer = s.add.container(340, 180).setScrollFactor(0).setDepth(300).setVisible(false);
+
+    const bg = s.add.graphics();
+    bg.fillStyle(0x1c1109, 0.96).lineStyle(3, 0xffd700, 1);
+    bg.fillRoundedRect(0, 0, 600, 320, 14).strokeRoundedRect(0, 0, 600, 320, 14);
+
+    this.modalTitle = s.add.text(24, 20, '', { fontSize: '20px', fontStyle: 'bold', color: '#ffd700' });
+    this.modalBody = s.add.text(24, 60, '', { fontSize: '16px', color: '#ffffff', wordWrap: { width: 550 } });
+
+    this.modalActionBtn = s.add.text(24, 250, '', {
+      fontSize: '16px', fontStyle: 'bold', backgroundColor: '#27ae60', color: '#ffffff', padding: { x: 14, y: 10 }
+    }).setInteractive({ useHandCursor: true });
+
+    const closeBtn = s.add.text(460, 250, '✖ बंद करें', {
+      fontSize: '16px', fontStyle: 'bold', backgroundColor: '#c0392b', color: '#ffffff', padding: { x: 14, y: 10 }
+    }).setInteractive({ useHandCursor: true });
+    closeBtn.on('pointerdown', () => this.modalContainer.setVisible(false));
+
+    this.modalContainer.add([bg, this.modalTitle, this.modalBody, this.modalActionBtn, closeBtn]);
+  },
+
+  showModal(title, body, actionLabel, onAction) {
+    this.modalTitle.setText(title);
+    this.modalBody.setText(body);
+    this.modalActionBtn.setText(actionLabel);
+    this.modalActionBtn.removeAllListeners('pointerdown');
+    this.modalActionBtn.on('pointerdown', () => {
+      onAction();
+      this.refresh();
+    });
+    this.modalContainer.setVisible(true);
+  },
+
+  refresh() {
+    const st = this.scene.state;
+    const hr = String(st.hour).padStart(2, '0');
+    const mn = String(st.minute).padStart(2, '0');
+
+    this.zoneText.setText(`📍 ${st.currentZoneName}`);
+    this.resourceText.setText(`⚡${st.energy} | 🌱${st.seeds} | 🌾${st.harvested} | ⛏️${st.ore} अयस्क`);
+    this.weaponInfoText.setText(`⚔️ वर्तमान हथियार: ${st.weaponName} (शक्ति: ${st.swordDmg} DMG)`);
+    this.calendarText.setText(`वर्ष ${st.year}/200 • ${st.seasons[st.seasonIndex]} • दिन ${st.day}`);
+    this.clockText.setText(`🕒 समय: ${hr}:${mn} (${this.scene.currentPeriod || 'सुबह'})`);
+    this.goldText.setText(`💰 स्वर्ण मुद्राएँ: ${st.gold} G`);
+  }
+};

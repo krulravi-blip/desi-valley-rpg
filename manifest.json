@@ -1,0 +1,9 @@
+{
+  "name": "मेघघाटी RPG",
+  "short_name": "मेघघाटी RPG",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#090d0a",
+  "theme_color": "#1b2e1b"
+}

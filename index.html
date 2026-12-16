@@ -1,17 +1,90 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="hi" translate="no">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>मेघघाटी: स्वर्ण भूमि (हिंदी RPG)</title>
+  <meta name="google" content="notranslate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <title>मेघघाटी RPG — 200-Year Living Valley</title>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
-    body { background: #1a120b; overflow: hidden; font-family: 'Noto Sans Devanagari', sans-serif; }
-    #game-container { width: 100vw; height: 100vh; }
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      background-color: #090d0a;
+      overflow: hidden;
+      touch-action: none;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+    #game-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+    }
+    #landscape-prompt {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 16, 12, 0.95);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #ffe599;
+    }
+    #start-16-9-btn {
+      margin-top: 16px;
+      background: linear-gradient(180deg, #d9822b, #9c5314);
+      color: #ffffff;
+      border: 2px solid #ffe599;
+      border-radius: 12px;
+      padding: 14px 28px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
+  <div id="landscape-prompt">
+    <h2>🎮 मेघघाटी RPG — 16:9 वाइडस्क्रीन</h2>
+    <p>पूरे वेपन पैनल, टाइमिंग कैलेंडर और शहर के साथ खेलने के लिए नीचे टैप करें:</p>
+    <button id="start-16-9-btn">▶ 16:9 फुल-स्क्रीन शुरू करें</button>
+  </div>
+
   <div id="game-container"></div>
-  <script type="module" src="/src/main.js"></script>
+
+  <script>
+    const promptEl = document.getElementById('landscape-prompt');
+    document.getElementById('start-16-9-btn').addEventListener('click', async () => {
+      try {
+        if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+      } catch (e) {}
+      promptEl.style.display = 'none';
+    });
+    function checkOrientation() {
+      promptEl.style.display = window.innerWidth > window.innerHeight ? 'none' : 'flex';
+    }
+    window.addEventListener('resize', checkOrientation);
+    checkOrientation();
+  </script>
+
+  <script src="js/textures.js?v=7"></script>
+  <script src="js/ui.js?v=7"></script>
+  <script src="js/main.js?v=7"></script>
 </body>
 </html>
